@@ -2,7 +2,8 @@
 
 
 
-<!doctype html><html lang=nl><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name=apple-mobile-web-app-capable content=yes><title>FORGE v1.0 • Industrial Frontier</title>
+
+<!doctype html><html lang=nl><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name=apple-mobile-web-app-capable content=yes><title>FORGE v1.1 • Industrial Frontier</title>
 <style>
 *{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}body{margin:0;background:#243636;color:white;font:600 14px system-ui;overflow:hidden}canvas,main{position:fixed;inset:0}main{pointer-events:none;top:max(12px,env(safe-area-inset-top));bottom:max(12px,env(safe-area-inset-bottom));margin:auto;width:min(100%,560px)}
 button,aside,nav,#msg{pointer-events:auto;background:linear-gradient(#293737f5,#101d20f7);color:white;border:1px solid #ffffff59;border-radius:16px;padding:11px;font:inherit;box-shadow:0 3px 7px #0005}button{min-height:44px}button:active,.on{background:#d76510;outline:2px solid #ffcf65}header{position:absolute;left:12px;display:grid;gap:6px;justify-items:start}#goal{text-align:left;font-size:13px}progress{display:block;width:100%;height:8px;accent-color:#21e6c6;margin-top:5px}section{position:absolute;right:11px;display:grid;justify-items:end;gap:7px}section button,#joy,#build{border-radius:50%;width:45px;font-size:21px}#map{position:static;border:2px solid white;border-radius:50%;pointer-events:auto}
@@ -23,7 +24,7 @@ aside,#msg{position:absolute;bottom:92px;left:3%;width:94%;line-height:1.55}asid
 button.dim,#panel button.dim,nav button.dim{filter:grayscale(1);background:#2e353a;color:#aaaeb3;border:1px dashed #83878b;opacity:1}button.dim small{color:#d1d1d1}button.dim img{opacity:.42}#panel .done{background:#193e37;color:#98f7ce;opacity:1}.cats button:last-child{grid-column:span 2}#goal{font-size:12px}#msg progress{height:12px}
 </style>
 <canvas id=c></canvas><main><header><button id=power></button><button id=goal></button></header><section><canvas id=map width=82 height=82></canvas><button onclick="zoom(1.25)">+</button><button onclick="zoom(.8)">−</button><button onclick="home()">◎</button><button onclick="worldMenu()">☰</button><button onclick="scan=!scan;this.classList.toggle('on',scan);say('IJzer · koper · kalksteen · kolen · olie')">◈</button></section>
-<button id=bag onclick="work()">Werkbank</button><button id=cancelTool hidden onclick="choose(-1)">✕ Stop</button><button id=build>⚒︎</button><div hidden id=plan></div><nav id=bar></nav><div hidden id=msg></div><aside hidden id=panel></aside></main><div id="front" hidden><div class="wrap"><div class="brand">FORGE<small>INDUSTRIAL FRONTIER　 /　 1.0</small></div>
+<button id=bag onclick="work()">Werkbank</button><button id=cancelTool hidden onclick="choose(-1)">✕ Stop</button><button id=build>⚒︎</button><div hidden id=plan></div><nav id=bar></nav><div hidden id=msg></div><aside hidden id=panel></aside></main><div id="front" hidden><div class="wrap"><div class="brand">FORGE<small>INDUSTRIAL FRONTIER　 /　 1.1</small></div>
 <div class="actions"><button id="resume" onclick="leave()">Verder spelen</button>
 <button onclick="openPage(()=>slots(1))">＋　Nieuw spel</button><button onclick="openPage(()=>slots())">▤　Werelden</button>
 <button onclick="openPage(()=>slots(2))">∞　Sandbox</button><button onclick="openPage(settings)">⚙　Instellingen</button>
@@ -32,7 +33,7 @@ button.dim,#panel button.dim,nav button.dim{filter:grayscale(1);background:#2e35
 <input hidden id=file type=file accept=".json,application/json" onchange="importWorld(this)">
 
 <script>
-let $=id=>document.getElementById(id),g=$('c').getContext('2d'),img=new Image, names=['Band','Mijn','Oven','Pers','Opslag','Generator','Montage','Verdeler','Slopen'],items=['erts','staven','platen','panelen'],cost=[1,8,6,6,4,10,9,2,0],mw=[0,5,4,4,0,0,6,0],D=[[1,0],[0,1],[-1,0],[0,-1]],key='forge.vallei.10',rand=(x,y)=>Math.abs(Math.sin(x*543+y*67)*32818)%1,cl=n=>Math.max(-24,Math.min(24,n))
+let $=id=>document.getElementById(id),g=$('c').getContext('2d'),img=new Image, names=['Band','Mijn','Oven','Pers','Opslag','Generator','Montage','Verdeler','Slopen'],items=['erts','staven','platen','panelen'],cost=[1,8,6,6,4,10,9,2,0],mw=[0,5,4,4,0,0,6,0],D=[[1,0],[0,1],[-1,0],[0,-1]],key='forge.vallei.11',rand=(x,y)=>Math.abs(Math.sin(x*543+y*67)*32818)%1,cl=n=>Math.max(-24,Math.min(24,n))
 let A={},P=[0,2],X=0,Y=0,Z=65,W,H,t=0,cash=40,total=0,panels=0,tool=-1,start=null,sel=null,paused=false,v=[0,0],timer,loadMW,capacity,ok,night=true,speed=1
 let quality=3,scan=false,preview=null,land={},savedNodes={},free=false,pendingFile=null,stamp=0
 const titles=['Hoofdvallei','Eigen vallei','Hoogland'],profiles=['Batterijbesparing','Normaal','Hoog','Ultra · alles aan']
@@ -42,7 +43,7 @@ function leave(){document.querySelector('main').style.visibility='';$('front').h
 function openPage(f){leave();f();paused=true}
 function settings(){paused=true;box('<strong>Grafische instellingen</strong><p>Kies een profiel. De productiesnelheid blijft gelijk.</p>'+profiles.map((s,i)=>'<button class="tech '+(quality==i?'on':'')+'" onclick="setQ('+i+')">'+s+'<small>'+['30 fps · lagere resolutie, minder effecten','45 fps · lichte animaties','60 fps · schaduw en deeltjes','60 fps · lichtgloed, beweging en extra detail'][i]+'</small></button>').join('')+'<button onclick="night=!night;settings()">Nacht '+(night?'aan':'uit')+'</button><button onclick="speed=speed==1?3:1;settings()">Tempo ×'+speed+'</button><button onclick="worldMenu()">Menu</button>')}
 function setQ(i){quality=i;size();try{localStorage.setItem('forge.graphics',i)}catch{}settings()}
-function rawSlot(i){try{return localStorage.getItem(key+i)||localStorage.getItem('forge.vallei.09'+i)||localStorage.getItem('forge.vallei.08'+i)||localStorage.getItem('forge.vallei.07'+i)||(i==0&&localStorage.getItem('forge.vallei.06'))||null}catch{return null}}
+function rawSlot(i){try{return localStorage.getItem(key+i)||localStorage.getItem('forge.vallei.10'+i)||localStorage.getItem('forge.vallei.09'+i)||localStorage.getItem('forge.vallei.08'+i)||localStorage.getItem('forge.vallei.07'+i)||(i==0&&localStorage.getItem('forge.vallei.06'))||null}catch{return null}}
 function slots(mode=0){paused=true;box('<strong>'+['Wereld laden','Nieuw spel','Sandbox · vrij bouwen','Importeren'][mode]+'</strong><p>'+['Kies je opgeslagen vallei.','Begin bij de HUB met een startvoorraad.','Alle technieken en onbeperkt bouwmateriaal. Productie en stroom blijven actief.','Kies waar je de wereld wilt bewaren.'][mode]+'</p>'+titles.map((s,i)=>{let data=rawSlot(i),v=data&&JSON.parse(data);return '<button class="tech" onclick="pick('+i+','+mode+')">'+s+(slot==i?' · huidig':'')+'<small>'+(v?(v.free?'Sandbox · ':'')+Object.keys(v.A).length+' objecten · '+Math.floor(v.t/60)+' min':'Leeg')+'</small></button>'}).join('')+'<button onclick="downloadWorld()">Exporteer huidige wereld</button><button onclick="document.getElementById(&quot;file&quot;).click()">Importeer</button><button onclick="worldMenu()">Menu</button>')}
 function pick(n,m){if(!m&&!rawSlot(n))return slots(1)
 if(m&&rawSlot(n))return box('<strong>'+titles[n]+' vervangen?</strong><p>De huidige inhoud van dit vak gaat verloren.</p><button onclick="slots('+m+')">Terug</button><button onclick="loadWorld('+n+','+m+')">Vervangen</button>')
@@ -56,8 +57,8 @@ function downloadWorld(){let a=document.createElement('a');a.href=URL.createObje
 async function importWorld(el){try{
 let file=el.files[0];if(!file||file.size>5e6)throw Error()
 let v=JSON.parse(await file.text()),num=Number.isFinite,ints=a=>Array.isArray(a)&&a.every(n=>Number.isSafeInteger(n)&&n>=0)
-if(![v.X,v.Y,v.Z,v.t,v.total,v.panels,v.motors].every(num)||v.Z<20||v.Z>200||!ints(v.stock)||![24,29,32].includes(v.stock.length)||!ints(v.tech)||v.tech.some(i=>i>9)||!Object.values(v.A).some(a=>a.k==18))throw Error()
-for(let [id,a] of Object.entries(v.A)){if(!ints([a.k,a.d])||a.k>40||a.k==8||a.d>3||!Number.isInteger(a.x)||!Number.isInteger(a.y)||Math.max(Math.abs(a.x),Math.abs(a.y))>24||id!=[a.x,a.y].join()||!ints(a.q)||a.q.some(i=>i>=32)||a.q.length>500||!Object.values(a).every(z=>num(z)||typeof z=='boolean'||Array.isArray(z)&&z.every(num))||!num(a.p)||a.mk!=null&&![1,2,3].includes(a.mk)||a.rc!=null&&!catalog[a.k]?.[a.rc])throw Error();a.history=[]}
+if(![v.X,v.Y,v.Z,v.t,v.total,v.panels,v.motors].every(num)||v.Z<20||v.Z>200||!ints(v.stock)||![24,29,32].includes(v.stock.length)||!ints(v.tech)||v.tech.some(i=>i>12)||!Object.values(v.A).some(a=>a.k==18))throw Error()
+for(let [id,a] of Object.entries(v.A)){if(!ints([a.k,a.d])||a.k>43||a.cargo!=null&&(!ints(a.cargo)||a.cargo.some(i=>i>31)||a.cargo.length>40)||a.trip!=null&&(a.trip<0||a.trip>2)||a.k==8||a.d>3||!Number.isInteger(a.x)||!Number.isInteger(a.y)||Math.max(Math.abs(a.x),Math.abs(a.y))>24||id!=[a.x,a.y].join()||!ints(a.q)||a.q.some(i=>i>=32)||a.q.length>500||!Object.values(a).every(z=>num(z)||typeof z=='boolean'||Array.isArray(z)&&z.every(num))||!num(a.p)||a.mk!=null&&![1,2,3].includes(a.mk)||a.rc!=null&&!catalog[a.k]?.[a.rc])throw Error();a.history=[]}
 v.events=[];v.savedNodes={};pendingFile=v;slots(3)
 }catch{say('Geen geldige Forge-export')}el.value=''}
 function layLand(){
@@ -72,7 +73,7 @@ function mineral(x,y){return savedNodes[[x,y]]??land[[x,y]]??-1}
 function pinMines(){for(let a of Object.values(A))if([1,9,14,16,40].includes(a.k))savedNodes[[a.x,a.y]]=recipes[a.k][1]}
 function routeTo(x,y){
 let goal=at(x,y),queue=[],seen=new Set(),ends=[]
-if(!start||goal==start||goal&&[1,9,12,13,14,16,18,29,30,36,37,38,40].includes(goal.k))return null
+if(goal?.from||!start||goal==start||goal&&[1,9,12,13,14,16,18,29,30,36,37,38,40].includes(goal.k))return null
 function add(u,v,d,prev){
 if(Math.abs(u)>24||Math.abs(v)>24||seen.has(u+','+v))return
 let b=at(u,v)
@@ -172,7 +173,7 @@ let catalog={
 28:[[{0:1},23,1.5],[{0:1},1,2]]}
 let shape={17:[2,1],19:[2,3],20:[3,3],21:[4,4],22:[3,3],23:[2,2],28:[2,2]},foot={},ghost=null,moving=null,rot=0,repeated=false,undoState=null,slot=0,marked=new Set(),trail=null
 function dims(a){let [w,h]=shape[a.k]||[1,1];return a.k==19&&a.turn%2?[h,w]:[w,h]}
-function indexMap(){foot={};for(let a of Object.values(A)){let [w,h]=dims(a);for(let i=0;i<w;i++)for(let j=0;j<h;j++)foot[[a.x+i,a.y+j]]=a}}
+function indexMap(){foot={};for(let a of Object.values(A)){let [w,h]=dims(a);for(let i=0;i<w;i++)for(let j=0;j<h;j++)foot[[a.x+i,a.y+j]]=a};rebuild()}
 function at(x,y){return A[[x,y]]||foot[[x,y]]}
 function edge(a,d=a.d){let [w,h]=dims(a);return [a.x+(d==0?w-1:d==2?0:Math.floor((w-1)/2)),a.y+(d==1?h-1:d==3?0:Math.floor((h-1)/2))]}
 function exitCell(a,d=a.d){let [x,y]=edge(a,d),l=a.k==26?2:a.k==27?(a.span||3):1;return [x+l*D[d][0],y+l*D[d][1]]}
@@ -180,8 +181,8 @@ function next(a,d=a.d){return at(...exitCell(a,d))}
 function recipe(a){return catalog[a.k]?.[a.rc||0]||recipes[a.k]}
 function watts(a){return a.off?0:Math.round(mw[a.k]*(a.clock||1)**1.5*10)/10}
 function formula(r){return label(r[0])+' → '+items[r[1]]}
-function state(){return JSON.stringify({A,X,Y,Z,t,stock,total,panels,motors,night,events,tech,free,savedNodes,digs,phase,paid,output,claimed})}
-function restore(s){({A,X,Y,Z,t,stock,total,panels,motors,night,events,tech}=s);plot=[];recorded=-1;for(let a of Object.values(A))if(a.k==5&&a.reserve==null)a.reserve=600;free=s.free===true;savedNodes=s.savedNodes||{};pinMines();tech??=[];events??=[];while(stock.length<items.length)stock.push(0);output={};claimed=Array.isArray(s.claimed)?s.claimed.filter(i=>Number.isInteger(i)&&orders[i]):[]
+function state(){return JSON.stringify({A,X,Y,Z,t,stock,total,panels,motors,night,events,tech,free,savedNodes,digs,phase,paid,output,claimed,pickaxe})}
+function restore(s){({A,X,Y,Z,t,stock,total,panels,motors,night,events,tech}=s);plot=[];recorded=-1;for(let a of Object.values(A))if(a.k==5&&a.reserve==null)a.reserve=600;free=s.free===true;savedNodes=s.savedNodes||{};pinMines();tech??=[];events??=[];while(stock.length<items.length)stock.push(0);output={};claimed=Array.isArray(s.claimed)?s.claimed.filter(i=>Number.isInteger(i)&&orders[i]):[];pickaxe=s.pickaxe===true||free||Object.values(A).some(a=>a.k==9)
 for(let [id] of orders)output[id]=Number.isSafeInteger(s.output?.[id])?s.output[id]:0
 digs=s.digs&&typeof s.digs=='object'?s.digs:{};phase=Number.isInteger(s.phase)&&s.phase>=0&&s.phase<=4?s.phase:0;paid={};flight=-1
 if(phase<4)for(let [i,n] of Object.entries(stages[phase][1]))paid[i]=Math.max(0,Math.min(n,Number(s.paid?.[i])||0))
@@ -194,10 +195,10 @@ function save(){try{localStorage.setItem(key+slot,state());return true}catch{say
 function switchWorld(n){if(n==slot)return closeBox();loadWorld(n,rawSlot(n)?0:1)}
 
 
-function guide(){box('<strong>Productiehandboek</strong><p>Sleep de kaart en knijp om te zoomen. Delven per ader · ijzer 1 tik, koper 2, kalksteen 3, kolen 4, titanium 6. Gebruik ◈ om aders te vinden. Titaniumerts en staal vormen een legering in de gieterij. De fabrikant maakt hiermee boordcomputers. Kies Band en sleep vanaf de bron. Geel wijst naar de uitgang, blauw geeft invoer aan. Sluit verschillende ingrediënten op verschillende vakken aan.</p><p>Open de HUB om opdrachten te claimen en technieken vrij te spelen. Grijs betekent dat er onderzoek of materiaal ontbreekt. Kunststof maak je in de raffinaderij of met het oudere kolenrecept. Zie Stroom en vloeistoffen via Bouwen → Uitleg. Een brug springt over één vak. Een tunnel kan tot vijf vakken overslaan. Zet een ontvanger op het aangegeven eindpunt.</p>'+Object.entries(catalog).map(([k,list])=>'<h3>'+names[k]+'</h3>'+list.map(r=>'<small>'+formula(r)+'</small>').join('')).join(''))}
+function guide(){box('<strong>Productiehandboek</strong><p>Sleep de kaart en knijp om te zoomen. IJzer kun je direct verzamelen. Maak bij Werkbank een ijzeren houweel voor koper. Voor kalksteen heb je ook Fundering nodig. Kolen en titanium vereisen een aangedreven mijn of boor. Olie vereist een pomp. Gebruik Bouwen → Transport voor vrachtlijnen. Gebruik ◈ om aders te vinden. Titaniumerts en staal vormen een legering in de gieterij. De fabrikant maakt hiermee boordcomputers. Kies Band en sleep vanaf de bron. Geel wijst naar de uitgang, blauw geeft invoer aan. Sluit verschillende ingrediënten op verschillende vakken aan.</p><p>Open de HUB om opdrachten te claimen en technieken vrij te spelen. Grijs betekent dat er onderzoek of materiaal ontbreekt. Kunststof maak je in de raffinaderij of met het oudere kolenrecept. Zie Stroom en vloeistoffen via Bouwen → Uitleg. Een brug springt over één vak. Een tunnel kan tot vijf vakken overslaan. Zet een ontvanger op het aangegeven eindpunt.</p>'+Object.entries(catalog).map(([k,list])=>'<h3>'+names[k]+'</h3>'+list.map(r=>'<small>'+formula(r)+'</small>').join('')).join(''))}
 function changeRecipe(i){let a=sel;if(!allowed(catalog[a.k][i][1]))return hub();collect(a);a.rc=i;a.p=0;a.history=[];inspect(a)}
 function inspect(a){
-sel=a;let k=a.k,r=recipe(a),s='<strong>'+names[k]+'</strong>'+pic(k)+desc[k]+'<div id=stats></div>'
+sel=a;let k=a.k,r=recipe(a),s='<strong>'+names[k]+'</strong>'+pic(k)+desc[k]+'<div id=stats></div>';if(types[k])s+=freightButtons(a)
 if(relay(a))s+='<button onclick="let b=sel;choose(-1);cord=b;say(&quot;Tik op een tweede stroompunt binnen 12 vakken&quot;)">Kabel</button>'+(a.wire?'<button onclick="delete sel.wire;inspect(sel)">Kabel los</button>':'')
 if(k==5)s+='<button onclick="feed()">Biomassa laden</button>'
 if(k==32)s+='<button onclick="sel.hold=!sel.hold;inspect(sel)">'+(a.hold?'Doorvoer aan':'Doorvoer uit')+'</button>'
@@ -209,11 +210,11 @@ if(k==4||k==23)s+='<button onclick="collect(sel);inspect(sel)">Ophalen</button>'
 if(k==23)s+='<button onclick="sel.hold=!sel.hold;inspect(sel)">'+(a.hold?'Doorvoer aanzetten':'Doorvoer stoppen')+'</button>'
 if(k==25)s+='<select onchange="sel.filter=+this.value">'+items.map((n,i)=>'<option value='+i+((a.filter||0)==i?' selected':'')+'>'+n+'</option>').join('')+'</select>'
 if(k==27)s+='<button onclick="sel.span=(sel.span||3)==6?2:(sel.span||3)+1;inspect(sel)">Afstand '+(a.span||3)+'</button>'
-if(![4,5,12,13,7,34,35,36,37,39].includes(k))s+='<button onclick="sel.d=(sel.d+1)%4;inspect(sel)">↻ Uitgang</button><button onclick="let a=sel;choose(pipeSource(a)?31:0);start=a">Verbinden</button>'
+if(!a.dest&&![4,5,12,13,7,34,35,36,37,39].includes(k))s+='<button onclick="sel.d=(sel.d+1)%4;inspect(sel)">↻ Uitgang</button><button onclick="let a=sel;choose(pipeSource(a)?31:0);start=a">Verbinden</button>'
 s+='<button onclick="let a=sel;choose(a.k);moving=a;rot=a.d;showPlan()">Verplaats</button><button onclick="removeA(sel)">Slopen</button>'
 if(catalog[k])s+='<p>Recept kiezen · huidige invoer gaat terug naar voorraad</p>'+catalog[k].map((r,i)=>'<button class="tech '+(!allowed(r[1])?'dim':(a.rc||0)==i?'on':'')+'" onclick="changeRecipe('+i+')">'+formula(r)+(!allowed(r[1])?'<small>Onderzoek '+tree[productGate[r[1]]][0]+'</small>':'')+'</button>').join('')
 box(s)}
-function stats(a){let r=recipe(a),f=(a.history||[]).filter(n=>n>t-60).length,rate=r?60*(a.clock||1)/r[2]:0;if(relay(a))return '<small>'+extra(a)+'</small>';if(a.k==39)return 'Project Horizon · '+phase+' / 4';if(a.k==31||a.k==32)return (a.q.length?items[a.q[0]]:'Leeg')+' · '+a.q.length+'/'+(a.k==31?1:100)+' · '+f+' / min'
+function stats(a){let r=recipe(a),f=(a.history||[]).filter(n=>n>t-60).length,rate=r?60*(a.clock||1)/r[2]:0;if(types[a.k])return freightInfo(a);if(relay(a))return '<small>'+extra(a)+'</small>';if(a.k==39)return 'Project Horizon · '+phase+' / 4';if(a.k==31||a.k==32)return (a.q.length?items[a.q[0]]:'Leeg')+' · '+a.q.length+'/'+(a.k==31?1:100)+' · '+f+' / min'
 return '<small>'+([4,23].includes(a.k)?a.q.length+'/'+(a.k==4?100:500):a.off?'Uit':mw[a.k]&&!a.live?'Geen aansluiting':mw[a.k]&&a.fault?'Overbelast':a.p>=1?'Uitgang vol of ontbreekt':r&&!ready(a,r)?'Wacht op invoer':a.k==13&&!a.live?'Geen verbinding':'Actief')+' · '+watts(a)+' MW</small>'+(r?'<progress max=1 value="'+a.p+'"></progress>'+((Object.keys(r[0]).length?formula(r):items[r[1]]))+'<br>':'')+f+' / min'+(rate?' · max '+rate.toFixed(1)+' · '+Math.min(100,Math.round(100*f/rate))+'%':'')+'<br>'+items.map((n,i)=>{let count=a.q.filter(j=>j==i).length;return count?count+' '+n:''}).filter(Boolean).join(' · ')}
 
 items.push('water','ruwe olie','brandstof','rubber','biomassa')
@@ -245,7 +246,111 @@ tree[0][3]='Verdelers, samenvoegers en MK2'
 tree[2][3]='Kolenmijn, staaloven en gieterij'
 const gates={7:0,24:0,14:1,15:1,16:2,17:2,22:2,26:0,27:0,19:4,6:4,23:4,28:4,20:5,11:5,12:5,36:5,37:5,29:6,30:6,31:6,32:6,33:6,34:6,35:6,21:7,25:7,40:8,39:9}
 const productGate={3:4,6:5,8:1,10:2,11:4,12:5,13:5,14:5,15:2,16:2,17:4,18:5,19:4,20:6,21:7,22:7,30:8,31:8}
-const hits={0:1,4:2,7:3,9:4,29:6}
+const hits={0:1,4:2,7:3}
+let pickaxe=false,pairing=null,lines=[],ground=new Set()
+const toolsBill={1:3,2:2}
+names.push('Truckdepot','Treinstation','Dronehaven')
+desc.push('Truck · 8 stuks · 3 MW','Trein · 40 stuks · 8 MW','Drone · 5 stuks · 6 MW')
+mw.push(3,8,6)
+bills.push({2:8,5:4,6:1},{10:8,6:2,17:3},{22:1,6:1,27:2})
+groups.splice(6,0,['Transport',42,[41,42,43]])
+tree.push(['Wegvervoer',{3:3,6:1},[5],'Elektrische trucks en depots'],['Spoorwegen',{10:8,6:2},[10,2],'Treinen en automatisch spoor'],['Luchtvracht',{22:1,27:3},[7],'Drones en dronehavens'])
+Object.assign(gates,{41:10,42:11,43:12})
+const types={41:['Truck',8,2.2,'#ffb148'],42:['Trein',40,4,'#67d6ed'],43:['Drone',5,5.5,'#c7a1ff']}
+function toolCard(){return pickaxe||free?'<small>✓ IJzeren houweel · koper beschikbaar</small>':'<button class="tech '+(shortage(toolsBill)?'dim':'')+'" onclick="forgePick()">Maak een ijzeren houweel<small>3 staven · 2 platen · permanent</small></button>'}
+function forgePick(){if(!pickaxe&&pay(toolsBill)){pickaxe=true;save();work()}}
+function mineHelp(i){
+let [k,why]=({4:[9,'Voor koper heb je een ijzeren houweel nodig. Maak het bij de werkbank met 3 staven en 2 platen.'],7:[14,'Onderzoek Fundering om kalksteen met je houweel te winnen.'],9:[16,'Kolen liggen in een diepe laag. Alleen een kolenmijn met stroom kan ze winnen.'],25:[30,'Ruwe olie moet je oppompen met een oliepomp en stroom.'],29:[40,'Deze harde ader vereist een titaniumboor en stroom. Handmatig delven is hier niet mogelijk.']})[i]
+box('<strong>'+items[i]+'</strong>'+pic(k)+'<p>'+why+'</p>'+(i==4?'<button onclick="work()">Werkbank</button>':'')+'<button class="'+(reason(k)?'dim':'')+'" onclick="selectBuild('+k+')">'+(reason(k)||names[k]+' bouwen')+'</button><button onclick="hub()">HUB</button>')}
+function traceRoute(a,b){
+if(a.k==43)return [[a.x,a.y],[b.x,b.y]]
+let queue=[[a.x,a.y,null]],seen=new Set([a.x+','+a.y])
+for(let n=0;n<queue.length;n++){let cur=queue[n],[x,y]=cur
+if(x==b.x&&y==b.y){let p=[];while(cur){p.push(cur.slice(0,2));cur=cur[2]}return p.reverse()}
+for(let [dx,dy] of D){let u=x+dx,v=y+dy,id=u+','+v
+if(Math.abs(u)>24||Math.abs(v)>24||seen.has(id))continue
+let obj=at(u,v);if(obj&&obj!=b&&![0,31].includes(obj.k))continue
+seen.add(id);queue.push([u,v,cur])}}
+return []}
+function rebuild(){
+lines=[];ground.clear()
+let depots=Object.values(A).filter(a=>types[a.k])
+for(let a of depots)delete a.from
+for(let a of depots)if(a.dest){
+let b=depots.find(b=>codeOf(b)==a.dest&&a!=b&&b.k==a.k&&!b.from&&!b.dest)
+if(!b){unlink(a);continue}
+b.from=codeOf(a)
+let path=traceRoute(a,b),len=a.k==43?Math.hypot(a.x-b.x,a.y-b.y):path.length-1
+if(a.k!=43)for(let p of path.slice(1,-1))ground.add(p.join(','))
+lines.push({a,b,path,len})}}
+function connection(a){return lines.find(l=>l.a==a||l.b==a)}
+function unlink(a){for(let i of a.cargo||[])stock[i]++;delete a.cargo;delete a.dest;a.trip=0;a.wait=0}
+function disconnect(a){let l=connection(a);if(l){unlink(l.a);delete l.b.from;lines=lines.filter(x=>x!=l)}}
+function cancelLine(){checkpoint();disconnect(sel);rebuild();inspect(sel)}
+function beginLine(){let a=sel;choose(-1);pairing=a;cancelTool.hidden=false;say('Tik op een tweede vrije '+names[a.k].toLowerCase())}
+function linkTo(b){
+let a=pairing
+if(!b||a==b||b.k!=a.k||connection(b))return say('Kies een ander vrij station van hetzelfde type')
+if(!traceRoute(a,b).length)return say('Geen vrij tracé. Maak ruimte of gebruik drones.')
+checkpoint();a.dest=codeOf(b);a.trip=0;a.cargo=[];a.wait=0;a.shipped=0;rebuild();choose(-1);say('Route actief · voer producten aan bij het vertrekpunt')}
+function running(l){return l.path.length&&l.a.live&&l.b.live&&!l.a.fault&&!l.b.fault&&!l.a.stopped}
+function freight(dt){
+for(let l of lines){
+if(!running(l))continue
+let {a,b,len}=l,[,cap,vel]=types[a.k]
+a.cargo??=[];a.trip??=0
+if(!a.trip&&!a.cargo.length){
+if(!a.q.length||b.q.length>=100)continue
+a.wait=(a.wait||0)+dt
+if(a.q.length<cap&&a.wait<3)continue
+a.cargo=a.q.splice(0,Math.min(cap,100-b.q.length));a.wait=0}
+if(a.trip<1)a.trip=Math.min(1,a.trip+dt*vel/len)
+else if(a.trip==1){
+let goods=a.cargo.splice(0,Math.max(0,100-b.q.length));b.q.push(...goods);a.shipped=(a.shipped||0)+goods.length
+if(!a.cargo.length)a.trip=1.00001
+}else{a.trip+=dt*vel/len;if(a.trip>=2)a.trip=0}
+}}
+function freightInfo(a){
+let l=connection(a),s=!a.live?'Geen aansluiting':a.fault?'Overbelast':'Klaar'
+if(l){let z=l.a;s=!l.path.length?'Route geblokkeerd':z.stopped?'Gepauzeerd':!running(l)?'Controleer stroom aan beide kanten':z.trip>1?'Terugrit':z.trip==1?'Lossen':z.trip?'Onderweg':'Laden'
+s=(a==z?'Vertrek':'Aankomst')+' · '+s+'<br>Vracht '+(z.cargo?.length||0)+' / '+types[a.k][1]+' · geleverd '+(z.shipped||0)}
+return '<small>'+s+' · '+mw[a.k]+' MW</small>Buffer '+a.q.length+' / 100 · '+(items[a.q[0]]||'leeg')}
+function freightButtons(a){
+let l=connection(a)
+return '<button onclick="collect(sel);inspect(sel)">Buffer ophalen</button>'+(l?'<button onclick="let x=connection(sel).a;x.stopped=!x.stopped;inspect(sel)">'+(l.a.stopped?'Hervat':'Pauzeer')+'</button><button onclick="cancelLine()">Ontkoppel</button>':'<button onclick="beginLine()">Kies bestemming</button>')+'<button onclick="routesPage()">Overzicht</button>'}
+function routesPage(){choose(-1);box('<strong>Vrachtroutes</strong><p>Plaats twee gelijke stations met stroom. Tik op het vertrekstation en kies de bestemming. Voer vaste producten aan per band. Verbind de uitgang van de bestemming met opslag of productie.</p><small>Wegen en rails worden automatisch aangelegd. Ze kunnen banden kruisen. Drones vliegen rechtstreeks. Verplaatsen of ontkoppelen zet vracht onderweg terug in je voorraad.</small>'+lines.map(({a,b},i)=>'<button class=tech onclick="locate('+i+')">'+types[a.k][0]+' · '+a.x+', '+a.y+' → '+b.x+', '+b.y+'<small>'+freightInfo(a)+'</small></button>').join('')+'<button onclick="category(6)">Transport bouwen</button>')}
+function locate(i){let a=lines[i].a;X=a.x;Y=a.y;inspect(a)}
+function drawTracks(){
+for(let {a,path} of lines){if(!path.length)continue
+g.save();g.lineJoin='round';g.beginPath();for(let [x,y] of path)g.lineTo(x*100,y*100)
+function line(w,c,d=[]){g.setLineDash(d);g.strokeStyle=c;g.lineWidth=w;g.stroke()}
+if(a.k==41){line(52,'#252933');line(42,'#565e66');line(3,'#fff4aa',[14,12])}
+if(a.k==42){line(49,'#564030',[9,9]);line(32,'#d1d6d7');line(22,'#363338')}
+if(a.k==43)line(3,'#efd5ff9a',[9,13]);g.restore()}}
+function drawFleet(){
+for(let l of lines)for(let a of [l.a,l.b]){
+g.save();g.translate(a.x*100,a.y*100);let col=running(l)?types[a.k][3]:'#ff7353'
+rect(-36,-58,72,23,'#14212a');g.fillStyle=col;g.font='bold 17px system-ui';g.textAlign='center';g.fillText(a==l.a?'VAN':'NAAR',0,-41);g.restore()}
+if(pairing)for(let a of Object.values(A))if(a.k==pairing.k&&!connection(a)){
+g.strokeStyle=a==pairing?'#ffbf57':'#78ffe1';g.lineWidth=5;g.strokeRect(a.x*100-47,a.y*100-47,94,94)}
+
+for(let {a,path} of lines){
+if(!path.length)continue
+let h=a.trip||0,u=(h>1?2-h:h)*(path.length-1),j=Math.min(Math.floor(u),path.length-2),[x,y]=path[j],[vx,vy]=path[j+1],dx=vx-x,dy=vy-y
+if(a.k==42&&h>0){for(let w=2;w>0;w--){
+let q=u+(h>1?1:-1)*w*1.04;if(q<0||q>=path.length-1)continue
+let i=Math.floor(q),[vx,vy]=path[i],[ex,ey]=path[i+1];g.save();g.translate((vx+(ex-vx)*(q-i))*100,(vy+(ey-vy)*(q-i))*100);g.rotate(Math.atan2(ey-vy,ex-vx));rect(-47,-17,94,34,'#192533');rect(-41,-13,82,26,'#6a899a');for(let n=0;n<4;n++)rect(-38+n*20,-11,16,22,(a.cargo?.length||0)>(w-1)*20+n*5?'#ffb352':'#304554');g.restore()}}
+g.save();g.translate((x+dx*(u-j))*100,(y+dy*(u-j))*100);g.rotate(Math.atan2(dy,dx)+(h>1?Math.PI:0))
+let col=types[a.k][3]
+if(a.k==43){
+dot(6,10,26,'#0004');for(let i of [-20,20])for(let q of [-20,20]){dot(i,q,14,'#263549');g.save();g.translate(i,q);g.rotate(stamp*23);rect(-12,-2,24,4,'#e1ddfa');g.restore()}
+rect(-15,-16,30,32,col);rect(6,-11,8,22,'#304775')
+}else{
+let n=a.k==42?45:33
+rect(-n,-19,2*n,38,'#141c27');rect(-n+3,-15,2*n-6,30,col);rect(n-17,-14,10,28,'#293948');rect(-n+5,-13,n,26,'#545b66');for(let i of [-14,10])rect(n-3,i,4,5,'#fff8c4')
+}
+if(a.cargo?.length)rect(-12,-9,16,18,'#ffedab');g.restore()}}
+
 let output={},claimed=[]
 const orders=[
 [2,20,{1:6,5:4},'Eerste order'],[5,30,{3:4},'Kabelwerk'],[8,20,{2:12,1:10},'Bouwplaats'],[10,25,{6:2},'Staalroute'],[20,20,{17:8},'Isolatie'],[22,6,{18:3},'Besturingskamer'],[30,12,{27:10},'Hitteschild']]
@@ -259,9 +364,9 @@ function unlocked(k){return free||gates[k]==null||tech.includes(gates[k])}
 function allowed(i){return free||productGate[i]==null||tech.includes(productGate[i])}
 function shortage(b){if(free)return '';return Object.keys(b).filter(i=>stock[i]<b[i]).map(i=>(b[i]-stock[i])+' '+items[i]).join(' · ')}
 function hasPad(){return Object.values(A).find(a=>a.k==39)}
-function reason(k){if(k==39&&hasPad())return 'Al gebouwd';if(!unlocked(k))return 'Onderzoek '+tree[gates[k]][0];let s=shortage(bills[k]);return s?'Mist '+s:''}
-function selectBuild(k){let s=reason(k);if(k==39&&hasPad())return project();if(!unlocked(k))return hub();if(s)return say(s);choose(k)}
-function dig(x,y,i){
+function reason(k){if(k==9&&!free&&!pickaxe)return "Maak een houweel";if(k==39&&hasPad())return 'Al gebouwd';if(!unlocked(k))return 'Onderzoek '+tree[gates[k]][0];let s=shortage(bills[k]);return s?'Mist '+s:''}
+function selectBuild(k){if(k==9&&!free&&!pickaxe)return work();let s=reason(k);if(k==39&&hasPad())return project();if(!unlocked(k))return hub();if(s)return say(s);choose(k)}
+function dig(x,y,i){if(i==9||i==29||i==25||!free&&(i==4&&!pickaxe||i==7&&(!pickaxe||!tech.includes(1))))return mineHelp(i)
 let n=free?1:hits[i],key=x+','+y
 if(!n)return
 let v=(digs[key]||0)+1
@@ -290,10 +395,10 @@ if(e.innerHTML!=html)e.innerHTML=html}
 function advance(){if(!complete()||!hasPad())return;phase++;paid={};undoState=null;save();if(phase<4)return project();focusPad();flight=stamp;say('Project Horizon · lancering!')}
 function refreshTools(){goal.style.borderColor=orders.some((_,i)=>orderReady(i))?'#ffbf57':'';for(let i=0;i<5;i++){let b=bar.children[i];if(b)b.classList.toggle('dim',!!reason(i))}}
 
-function categories(){choose(-1);box('<strong>Bouwen</strong><small>Grijs · onderzoek of onderdelen nodig</small><div class="grid cats">'+groups.map(([name,k,list],i)=>{let n=list.filter(j=>!reason(j)).length;return '<button class="'+(n?'':'dim')+'" onclick="category('+i+')">'+pic(k)+name+'<small>'+n+' / '+list.length+' bouwbaar</small></button>'}).join('')+'</div><button onclick="choose(8)">✕ Slopen</button><button onclick="hub()">Onderzoek</button><button onclick="manual()">Uitleg</button>')}
-function category(i){choose(-1);let [name,k,list]=groups[i];box('<button onclick="categories()">‹ Bouwen</button><strong>'+name+'</strong><div class=grid>'+list.map(j=>'<button class="'+(reason(j)?'dim':'')+'" onclick="selectBuild('+j+')">'+pic(j)+names[j]+(shape[j]?' '+shape[j].join('×'):'')+'<small>'+desc[j]+'</small><small>'+(reason(j)||(free?'Sandbox':label(bills[j])))+'</small></button>').join('')+'</div>')}
+function categories(){choose(-1);box('<strong>Bouwen</strong><small>Grijs · onderzoek of onderdelen nodig</small><div class="grid cats">'+groups.map(([name,k,list],i)=>{let n=list.filter(j=>!reason(j)).length;return '<button class="'+(n?'':'dim')+'" onclick="category('+i+')">'+pic(k)+name+'<small>'+n+' / '+list.length+' bouwbaar</small></button>'}).join('')+'</div><button onclick="choose(8)">✕ Slopen</button><button onclick="hub()">Onderzoek</button><button onclick="routesPage()">Routes</button><button onclick="manual()">Uitleg</button>')}
+function category(i){choose(-1);let [name,k,list]=groups[i];box('<button onclick="categories()">‹ Bouwen</button><strong>'+name+'</strong>'+(i==6?'<button class=tech onclick="routesPage()">Routes en uitleg</button>':'')+'<div class=grid>'+list.map(j=>'<button class="'+(reason(j)?'dim':'')+'" onclick="selectBuild('+j+')">'+pic(j)+names[j]+(shape[j]?' '+shape[j].join('×'):'')+'<small>'+desc[j]+'</small><small>'+(reason(j)||(free?'Sandbox':label(bills[j])))+'</small></button>').join('')+'</div>')}
 function craft(k){let [b,i]=book(k);if(allowed(i)&&pay(b)){stock[i]++;let y=panel.scrollTop;work();panel.scrollTop=y}}
-function work(){choose(-1);box('<strong>Werkbank</strong><button onclick="stock[28]+=5;work()">Verzamel 5 biomassa</button>'+inventory()+'<button onclick="collectAll();work()">Haal alle opslag op</button><button onclick="hub()">Onderzoek</button><p>Tik op een recept om één onderdeel te maken.</p><div class=grid>'+[2,3,6,10,11,15,17,...catalog[19].map((r,i)=>100+i)].map(k=>{let [b,i]=book(k),why=!allowed(i)?'Onderzoek '+tree[productGate[i]][0]:shortage(b)?'Mist '+shortage(b):'';return '<button '+(why?'class=dim disabled':'')+' onclick="craft('+k+')">'+pic(k>=100?19:k)+formula(book(k))+'<small>'+why+'</small></button>'}).join('')+'</div>')}
+function work(){choose(-1);box('<strong>Werkbank</strong>'+toolCard()+'<button onclick="stock[28]+=5;work()">Verzamel 5 biomassa</button>'+inventory()+'<button onclick="collectAll();work()">Haal alle opslag op</button><button onclick="hub()">Onderzoek</button><p>Tik op een recept om één onderdeel te maken.</p><div class=grid>'+[2,3,6,10,11,15,17,...catalog[19].map((r,i)=>100+i)].map(k=>{let [b,i]=book(k),why=!allowed(i)?'Onderzoek '+tree[productGate[i]][0]:shortage(b)?'Mist '+shortage(b):'';return '<button '+(why?'class=dim disabled':'')+' onclick="craft('+k+')">'+pic(k>=100?19:k)+formula(book(k))+'<small>'+why+'</small></button>'}).join('')+'</div>')}
 
 
 function manual(){choose(-1);box('<strong>Stroom en vloeistoffen</strong><p>Bestaande biogeneratoren hebben 10 minuten reserve. Nieuwe laden één biomassa uit je voorraad als die beschikbaar is. Bouw een biokweker en verbind hem met de generator via een band. Bij stilstand kun je via de werkbank biomassa verzamelen.</p><p>Zoek met ◈ naar olie. Plaats de waterpomp op de rivier in het oosten. Kies Leiding en sleep van bron naar ontvanger. Tanks geven automatisch door. Gebruik aparte leidingen voor elke vloeistof.</p><p>Stuur olie naar de raffinaderij. Kies een recept. Brandstof gaat via leidingen naar de centrale, rubber en kunststof via banden naar opslag.</p><p>Kolencentrales vragen kolen via een band en water via een leiding. Houd een tweede energiebron voor de pompen beschikbaar.</p><p>Generatoren, palen en accu’s verbinden binnen vijf vakken. Tik op een stroompunt om een extra kabel te leggen. Bij overbelasting schakelt het net uit totdat de belasting daalt.</p><button onclick="guide()">Recepten</button>')}
@@ -330,7 +435,7 @@ if(!(a.reserve>0)){for(let i of fuels[a.k])a.q.splice(a.q.indexOf(i),1);a.reserv
 a.reserve=Math.max(0,a.reserve-dt)}}
 if(Math.floor(t)!=recorded){recorded=Math.floor(t);plot.push([loadMW,capacity]);if(plot.length>60)plot.shift()}}
 function gridPage(){choose(-1);let peak=Math.max(1,...plot.flat())
-box('<strong>Elektriciteit</strong><small>Laatste minuut · oranje verbruik · groen opwekking</small><svg viewBox="0 0 300 88" width="100%">'+[1,0].map(i=>'<polyline fill="none" stroke="'+(i?'#62efce':'#ffab54')+'" stroke-width="3" points="'+plot.map((v,j)=>j*5+','+(85-80*v[i]/peak)).join(' ')+'"/>').join('')+'</svg>'+grids.map(n=>'<div class=row>Net '+(n.id+1)+' · '+(n.ok?'actief':'overbelast')+'<span>'+n.use.toFixed(1)+' / '+n.out.toFixed(1)+' MW</span></div>').join('')+'<p>'+offline+' zonder aansluiting</p><button onclick="category(0)">Stroom bouwen</button><button onclick="manual()">Uitleg</button>')}
+box('<strong>Elektriciteit</strong><small>Laatste minuut · oranje verbruik · groen opwekking</small><svg viewBox="0 0 300 88" width="100%">'+[1,0].map(i=>'<polyline fill="none" stroke="'+(i?'#62efce':'#ffab54')+'" stroke-width="3" points="'+plot.map((v,j)=>j*5+','+(85-80*v[i]/peak)).join(' ')+'"/>').join('')+'</svg>'+grids.map(n=>'<div class=row>Net '+(n.id+1)+' · '+(n.ok?'actief':'overbelast')+'<span>'+n.use.toFixed(1)+' / '+n.out.toFixed(1)+' MW</span></div>').join('')+'<p>'+offline+' zonder aansluiting</p><button onclick="category(0)">Stroom bouwen</button><button onclick="routesPage()">Routes</button><button onclick="manual()">Uitleg</button>')}
 function extra(a){let k=a.k
 return (a.net>=0?'Net '+(a.net+1)+' · ':'')+(relay(a)?(a.fault?'Overbelast':'')+(k==37?' '+Math.round((a.charge||0)/18)+'%':k==13?'Stroompaal':' '+powerOf(a).toFixed(1)+' MW'):'')+(fuels[k]?'<br>Reserve '+Math.ceil(a.reserve||0)+' s · '+fuels[k].map(i=>items[i]+' '+a.q.filter(v=>v==i).length).join(' · '):'')}
 function feed(){let n=Math.min(10-sel.q.length,stock[28]);if(n<=0)return say('Verzamel biomassa via Werkbank of controleer de buffer');stock[28]-=n;while(n-->0)sel.q.push(28);inspect(sel)}
@@ -365,7 +470,7 @@ function improve(a){let mk=a.mk||1;if(mk>=3)return
 if(!tech.includes(mk==1?0:3))return hub()
 if(pay(mk==1?{3:1}:{10:1})){a.mk=mk+1;inspect(a)}}
 function beltUI(a){let m=a.mk||1;return '<br>MK'+m+' · '+[0,125,250,500][m]+' per min. maximaal<br>'+(m<3?'<button class="'+(!tech.includes(m==1?0:3)||shortage(m==1?{3:1}:{10:1})?'dim':'')+'" onclick="improve(sel)">'+(tech.includes(m==1?0:3)?'Upgrade · '+(m==1?'1 paneel':'1 staal'):'Onderzoek MK'+(m+1))+'</button>':'')}
-function accepts(b,i){if(!b)return false;if(b.k==39)return padNeeds(i)>0
+function accepts(b,i){if(!b)return false;if(b.k==39)return padNeeds(i)>0;if(types[b.k])return !b.from&&b.q.length<100&&!(i>=24&&i<=26)
 if(fuels[b.k])return fuels[b.k].includes(i)&&b.q.filter(n=>n==i).length<10
 if(i>=24&&i<=26)return b.k==31?!b.q.length:b.k==32?b.q.length<100&&(!b.q.length||b.q[0]==i):b.k==33&&i==25&&b.q.length<10
 if([31,32,33,36,37].includes(b.k))return false
@@ -374,9 +479,9 @@ if([0,7,24,25,26,27].includes(b.k))return b.q.length<(b.k?4:1)
 return recipe(b)?.[0][i]&&b.q.filter(j=>j==i).length<5}
 function ready(a,r){return r?Object.entries(r[0]).every(([i,n])=>a.q.filter(j=>j==i).length>=n):a.q.length}
 function tick(dt){
-t+=dt;while(events.length&&events[0][0]<=t-60)events.shift();burn(dt)
+t+=dt;while(events.length&&events[0][0]<=t-60)events.shift();burn(dt);freight(dt)
 for(let a of Object.values(A)){
-let k=a.k,r=recipe(a);if(a.off||a.hold)continue
+let k=a.k,r=recipe(a);if(types[k]&&(!a.from||a.dest))continue;if(a.off||a.hold)continue
 if([4,5,12,13,18,34,35,36,37].includes(k)||((a.fault||!a.live)&&mw[k])||!ready(a,r))continue
 a.p=Math.min(1,a.p+dt*(a.clock||1)/(r?r[2]:k==7?.3:.48/2**((a.mk||1)-1)))
 if(a.p<.999999)continue;a.p=1
@@ -390,12 +495,12 @@ if(r){for(let h in r[0])for(let n=0;n<r[0][h];n++)a.q.splice(a.q.indexOf(+h),1)}
 a.n++;a.p=0;if(k==7)a.d=(d+1)%4;break
 }}}
 
-function seed(){free=false;savedNodes={};plot=[];recorded=-1;phase=0;output={};claimed=[];digs={};paid={};flight=-1;
+function seed(){free=false;savedNodes={};plot=[];recorded=-1;phase=0;output={};claimed=[];digs={};paid={};flight=-1;pickaxe=false;
 tech=[];events=[];fresh();A={};P=[0,2];cash=40;total=panels=t=0;put(-2,-2,1);put(2,-2,2,1);put(2,1,3,2);put(-2,1,4);put(0,-4,5)
 for(let i=-1;i<=1;i++){put(i,-2,0);put(i,1,0,2)}put(2,-1,0,1);put(2,0,0,1);put(-1,-1,13);placeHub();indexMap();undoState=null;home()}
 function home(){X=P[0];Y=P[1]-2}
 
-seed();try{slot=Number(localStorage.getItem(key+'active')??localStorage.getItem('forge.vallei.09active')??localStorage.getItem('forge.vallei.08active')??localStorage.getItem('forge.vallei.07active'))||0;if(!titles[slot])slot=0;let raw=rawSlot(slot);if(raw)restore(JSON.parse(raw))}catch{slot=0;seed()}indexMap()
+seed();try{slot=Number(localStorage.getItem(key+'active')??localStorage.getItem('forge.vallei.10active')??localStorage.getItem('forge.vallei.09active')??localStorage.getItem('forge.vallei.08active')??localStorage.getItem('forge.vallei.07active'))||0;if(!titles[slot])slot=0;let raw=rawSlot(slot);if(raw)restore(JSON.parse(raw))}catch{slot=0;seed()}indexMap()
 setInterval(save,4000);onpagehide=save;document.onvisibilitychange=save
 function ore(x,y){return mineral(x,y)==0}
 
@@ -403,7 +508,7 @@ function say(s){msg.hidden=false;msg.innerHTML=s;clearTimeout(timer);timer=setTi
 function closeBox(){panel.hidden=true;paused=false;sel=null}
 function box(s){panel.hidden=false;panel.scrollTop=0;msg.hidden=true;panel.innerHTML='<button style="float:right;margin:0" onclick="closeBox()">✕</button>'+s}
 function menu(){settings()}
-function choose(k){closeBox();cord=null;preview=null;ghost=moving=null;marked.clear();rot=0;start=null;tool=k;[...bar.children].forEach((b,i)=>b.classList.toggle('on',i==k));cancelTool.hidden=k<0;showPlan()
+function choose(k){closeBox();pairing=null;cord=null;preview=null;ghost=moving=null;marked.clear();rot=0;start=null;tool=k;[...bar.children].forEach((b,i)=>b.classList.toggle('on',i==k));cancelTool.hidden=k<0;showPlan()
 if(k>=0)say(k==31?'Sleep een leiding · 1 staaf per vak':k==29?'Plaats op een blauw riviervak':k==30?'Plaats op een paarse oliebron':k==0?'Sleep van bron naar doel · 1 plaat per vak':k==8?'Selecteer vakken en bevestig met Slopen':names[k]+' · '+label(bills[k])+'<br>'+(k==1?'Kies blauw ijzer':k==9?'Kies oranje koper':'Tik op een vrij vak'));else msg.hidden=true}
 function pic(k){return '<img width=42 height=42 src="'+icons[k]+'">'}
 function toolbar(){bar.innerHTML=[0,1,2,3,4].map(i=>'<button onclick="quick(tool=='+i+'?-1:'+i+')">'+pic(i)+names[i]+'</button>').join('')}
@@ -415,9 +520,9 @@ function book(k){return k>=100?catalog[19][k-100]:recipes[k]}
 
 power.onclick=gridPage
 goal.onclick=hub
-function refund(a){for(let node of Object.values(A))if(node.wire==codeOf(a))delete node.wire;if(a.mk>=2)stock[3]++;if(a.mk==3)stock[10]++;pay(bills[a.k],-1);collect(a);delete A[[a.x,a.y]]}
+function refund(a){if(types[a.k])disconnect(a);for(let node of Object.values(A))if(node.wire==codeOf(a))delete node.wire;if(a.mk>=2)stock[3]++;if(a.mk==3)stock[10]++;pay(bills[a.k],-1);collect(a);delete A[[a.x,a.y]]}
 function removeA(a){checkpoint();refund(a);indexMap();choose(-1);say('Bouwmaterialen terug')}
-function valid(a){let [w,h]=dims(a);if(a.x+w>25||a.y+h>25||a.x< -24||a.y< -24)return false;if(a.k==29&&!river(a.x,a.y)||a.k==30&&mineral(a.x,a.y)!=25)return false;if(!moving&&(!unlocked(a.k)||a.k==39&&hasPad()))return false
+function valid(a){let [w,h]=dims(a);if(a.x+w>25||a.y+h>25||a.x< -24||a.y< -24)return false;if(a.k==29&&!river(a.x,a.y)||a.k==30&&mineral(a.x,a.y)!=25)return false;if(!moving&&(!unlocked(a.k)||a.k==39&&hasPad()))return false;if(a.k==9&&!free&&!pickaxe&&!moving)return false
 for(let i=0;i<w;i++)for(let j=0;j<h;j++){let b=at(a.x+i,a.y+j);if(b&&b!=moving)return false}
 return (![1,9,14,16,40].includes(a.k)||mineral(a.x,a.y)==recipes[a.k][1])&&(free||moving||Object.keys(bills[a.k]).every(i=>stock[i]>=bills[a.k][i]))}
 function showPlan(){let el=$('plan');el.hidden=tool<0||tool==0||tool==31&&!moving;if(el.hidden)return
@@ -427,18 +532,18 @@ function commit(){
 if(tool==8){if(!marked.size)return;checkpoint();marked.forEach(refund);indexMap();choose(-1);return}
 if(!free&&ghost&&!moving&&Object.keys(bills[tool]).some(i=>stock[i]<bills[tool][i]))return pay(bills[tool]);if(!ghost||!valid(ghost))return say('Kies een vrij vak, controleer de ader en voorraad')
 checkpoint();let {x,y,k}=ghost
-if(moving){for(let node of Object.values(A))if(node.wire==codeOf(moving))delete node.wire;delete moving.wire;delete A[[moving.x,moving.y]];A[[x,y]]=Object.assign(moving,{x,y,d:rot,turn:rot})}
+if(moving){if(types[moving.k])disconnect(moving);for(let node of Object.values(A))if(node.wire==codeOf(moving))delete node.wire;delete moving.wire;delete A[[moving.x,moving.y]];A[[x,y]]=Object.assign(moving,{x,y,d:rot,turn:rot})}
 else{pay(bills[k]);let built=put(x,y,k,rot);built.turn=rot;if(k==5&&!free){built.reserve=0;if(stock[28]){stock[28]--;built.reserve=60}}}
 indexMap();if(repeated&&!moving)ghost=null;else choose(-1)}
 function tap(x,y){
 if(Math.abs(x)>24||Math.abs(y)>24)return
-let a=at(x,y)
+let a=at(x,y);if(pairing)return linkTo(a)
 if(cord){if(!relay(a)||cord==a||Math.hypot(cord.x-x,cord.y-y)>12){cord=null;return say('Kabel geannuleerd')}checkpoint();cord.wire=codeOf(a);cord=null;return say('Stroompunten gekoppeld')}
-if(tool<0){if(a?.k==18)return hub();if(a?.k==39)return project();if(a)inspect(a);else if(mineral(x,y)==25)say("Oliebron · plaats een oliepomp");else if(mineral(x,y)>=0){let i=mineral(x,y);dig(x,y,i)}else closeBox();return}
+if(tool<0){if(a?.k==18)return hub();if(a?.k==39)return project();if(a)inspect(a);else if(mineral(x,y)==25)mineHelp(25);else if(mineral(x,y)>=0){let i=mineral(x,y);dig(x,y,i)}else closeBox();return}
 if(tool==8){if(a&&a.k!=18){if(marked.has(a))marked.delete(a);else marked.add(a);showPlan()}return}
 if(tool!=0&&(tool!=31||moving)){ghost={x,y,k:tool,d:rot,turn:rot};msg.hidden=true;showPlan();return}
-if(!start){if(!a||[4,5,12,13,18,34,35,36,37,39].includes(a.k)||pipeSource(a)!=(tool==31))return say(tool==31?'Begin bij een pomp, tank of brandstofuitgang':'Kies een machine met vaste producten');start=a;return}
-if(a==start)return choose(-1);if(a&&([1,9,12,13,14,16,18,29,30,36,37,38,40].includes(a.k)||(tool==31?![31,32,33,34,35,39].includes(a.k):[31,32,33,35].includes(a.k))))return say("Dit gebouw heeft geen invoer")
+if(!start){if(a?.dest)return say("Sluit de uitvoer aan bij het aankomststation");if(!a||[4,5,12,13,18,34,35,36,37,39].includes(a.k)||pipeSource(a)!=(tool==31))return say(tool==31?'Begin bij een pomp, tank of brandstofuitgang':'Kies een machine met vaste producten');start=a;return}
+if(a?.from)return say("Voer producten aan bij het vertrekstation");if(a==start)return choose(-1);if(a&&([1,9,12,13,14,16,18,29,30,36,37,38,40].includes(a.k)||(tool==31?![31,32,33,34,35,39].includes(a.k):[31,32,33,35].includes(a.k))))return say("Dit gebouw heeft geen invoer")
 let route=routeTo(x,y);if(!route)return say('Geen vrije route. Kies een ander eindpunt.')
 if(!free&&route.path.length>stock[tool==31?1:2])return say('Nodig · '+route.path.length+(tool==31?' staven':' platen'))
 checkpoint();if(!free)stock[tool==31?1:2]-=route.path.length;start.d=route.first;let entry=route.first
@@ -509,6 +614,13 @@ if(k>=1&&k<=4){sprite(k-1,98,k==2?126:99);return}
 let dark='#182432',silver='#c5d6db',gold='#ffac37',blue='#51edde',cu='#ee824d'
 function block(x,y,w,h,color){let l=g.createLinearGradient(x,y,x+w,y+h);l.addColorStop(0,'#fff');l.addColorStop(.17,color);l.addColorStop(.7,color);l.addColorStop(1,'#324053');g.fillStyle=l;g.strokeStyle=dark;g.lineWidth=3;g.beginPath();g.roundRect(x,y,w,h,5);g.fill();g.stroke()}
 function wheel(x,y,r,n,col){g.save();g.translate(x,y);dot(0,0,r+3,dark);dot(0,0,r,'#415468');g.rotate(p*6.28);for(let i=0;i<n;i++){g.rotate(6.283/n);rect(-3,-r+1,7,r-3,col)}dot(0,0,6,silver);g.restore()}
+if(types[k]){
+let col=types[k][3]
+block(-45,-42,90,84,dark);block(-41,-38,82,12,col)
+if(k==41){block(-35,-15,70,42,'#526579');block(-27,-9,34,29,gold);block(8,-9,20,29,silver);rect(17,-5,8,21,dark)}
+if(k==42){for(let j of [-22,18])rect(j,-20,5,55,silver);block(-16,-23,32,55,col);rect(-11,9,22,12,dark);dot(-8,26,3,gold);dot(8,26,3,gold)}
+if(k==43){dot(0,5,29,col);dot(0,5,25,dark);for(let j of [-12,7])rect(j,-11,6,32,silver);rect(-9,2,20,6,silver)}
+return}
 if(k==39){
 block(-48,-46,96,92,dark);block(-40,-39,80,74,'#456472')
 for(let j of [-34,29]){block(j,-44,7,82,gold);for(let y=-39;y<36;y+=14)rect(j,y,6,5,dark)}
@@ -584,10 +696,10 @@ if(!a&&!at(x,y)&&mineral(x,y)==25){dot(0,0,39,'#322337');dot(1,-2,32,'#634172');
 if(!a&&!at(x,y)&&mineral(x,y)==29){dot(0,0,39,'#433755');for(let j=-1;j<=1;j++){let v=Math.abs(j)*14;g.beginPath();g.moveTo(j*20-13,19);g.lineTo(j*20,-42+v);g.lineTo(j*20+14,21);g.fillStyle=j?'#b293ed':'#ebcfff';g.fill()}}
 if(tool==29&&river(x,y))rect(-49,-49,98,98,'#56eaff77')
 if(tool>=0){if([1,9,14,16,40].includes(tool)&&mineral(x,y)==recipes[tool][1]&&!a)rect(-49,-49,98,98,'#8effef77');g.strokeStyle='#fff6';g.lineWidth=1;g.strokeRect(-50,-50,100,100)}
-g.restore()}
+g.restore()};drawTracks()
 for(let [x,y,a,r] of cells){
 g.save();g.translate(x*100,y*100)
-if(!a){if(at(x,y)){}else if(r>.86&&mineral(x,y)<0&&x!=Math.round(6+1.6*Math.sin(y*.45))&&!at(x,y)&&(Math.abs(x)>3||Math.abs(y)>3)){dot(0,12,39,'#142d1a66');if(quality>=2)g.rotate(Math.sin(stamp*1.6+r*12)*.028);sprite(5,72,119,33)}else if(r<.19)for(let i=0;i<6;i++)dot(27*Math.sin(i*x+3),30*Math.cos(y+i),2,i%2?'#ffcd32':'#fff7b2')}
+if(!a){if(at(x,y)||ground.has(x+","+y)){}else if(r>.86&&mineral(x,y)<0&&x!=Math.round(6+1.6*Math.sin(y*.45))&&!at(x,y)&&(Math.abs(x)>3||Math.abs(y)>3)){dot(0,12,39,'#142d1a66');if(quality>=2)g.rotate(Math.sin(stamp*1.6+r*12)*.028);sprite(5,72,119,33)}else if(r<.19)for(let i=0;i<6;i++)dot(27*Math.sin(i*x+3),30*Math.cos(y+i),2,i%2?'#ffcd32':'#fff7b2')}
 else{
 let {k,d,q,p}=a
 if(a==start||a==sel)rect(-50,-50,100,100,'#50ffdb94')
@@ -611,7 +723,7 @@ if(scan||[1,9,14,16,30,40].includes(tool))for(let [x,y] of cells){let id=mineral
 for(let [a,b] of links){
 let x=a.x*100,y=a.y*100-32,u=b.x*100,v=b.y*100-32
 g.beginPath();g.moveTo(x,y);g.quadraticCurveTo((x+u)/2,(y+v)/2+38,u,v);g.strokeStyle='#142337b0';g.lineWidth=3;g.stroke();dot(x,y,4,'#ffc450');dot(u,v,4,'#ffc450')}
-overlay();g.restore()
+drawFleet();overlay();g.restore()
 if(night)rect(0,0,W,H,'rgba(17,25,90,'+Math.max(0,-Math.cos(t/45)*.42)+')')
 }
 let last=0,ui=0
@@ -619,7 +731,7 @@ function frame(now){if(now-last<([32,21,15,15][quality]))return requestAnimation
 if(!paused){let rem=dt*speed;while(rem>0){tick(Math.min(.02,rem));rem-=.02}}
 if(!$('front').hidden){let old=Z;Z*=1+.04*Math.sin(stamp*.45);render();Z=old}else render()
 if(now-ui>170){ui=now;power.textContent=(ok?'⚡ ':'🔴 ')+Number(loadMW.toFixed(1))+'/'+capacity+' MW　▰ '+stock[2]
-goal.innerHTML=(orders.some((_,i)=>orderReady(i))?'★ ':'')+(phase==4?'HUB · Baan bereikt':tech.length==10?'HUB · Horizon '+phase+'/4':'HUB · Onderzoek '+tech.length+'/10')+'<progress max=10 value='+tech.length+'></progress>'
+goal.innerHTML=(orders.some((_,i)=>orderReady(i))?'★ ':'')+(phase==4?'HUB · Baan bereikt':tech.includes(9)?'HUB · Horizon '+phase+'/4':'HUB · Onderzoek '+tech.length+'/'+tree.length)+'<progress max=13 value='+tech.length+'></progress>'
 refreshTools();if($('delivery')&&hasPad())refreshPad();if(flight>=0&&stamp-flight>3.5){flight=-1;project()}
 let m=map.getContext('2d');m.fillStyle='#314d36';m.fillRect(0,0,82,82);if(scan||tool==30||tool==40)for(let id in land){let [x,y]=id.split(",").map(Number);m.fillStyle=({0:"#90cbff",4:"#ffa457",7:"#ffeda1",9:"#16181e",25:"#ff88ff",29:"#bb99ff"})[land[id]];m.fillRect(40+x*1.35,40+y*1.35,3,3)}for(let a of Object.values(A)){m.fillStyle=a.k?'#ffd282':'#9aa';m.fillRect(40+a.x*1.35,40+a.y*1.35,2,2)}
 m.strokeStyle='white';m.strokeRect(41+(X-W/Z/2)*1.35,41+(Y-H/Z*.46)*1.35,W/Z*1.35,H/Z*1.35)
