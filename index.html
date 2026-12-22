@@ -58,7 +58,7 @@ body button small{color:#764634!important}body button.dim{opacity:.64}button img
 .actions{transform:rotate(-1deg);gap:10px}.actions:before{content:"";position:absolute;background:#fff2baaf;width:88px;height:24px;top:-13px;left:36%;transform:rotate(5deg)}
 #panel details{margin:12px 0;padding:10px;background:#213b38;border-radius:10px}#panel summary{cursor:pointer;color:#ffe4a3}#panel .rec{border-bottom:1px solid #ffffff30;padding:8px 0}#panel input{font-size:16px;border:0;border-radius:8px;color:#35271f;background:#fff2cf}#panel pre{overflow-wrap:anywhere}#panel button{overflow-wrap:anywhere}
 </style>
-<canvas id=c></canvas><main><header><button id=power></button><button id=goal></button><div id=place>Zonvallei</div></header><section><canvas id=map width=82 height=82></canvas><button onclick="zoom(1.25)">+</button><button onclick="zoom(.8)">−</button><button onclick="home()">◎</button><button onclick="worldMenu()">☰</button><button onclick="if(scan){scan=false}else radar()">◈</button><button id=bluebtn aria-label="Blauwdrukken" onclick="bpPage()">▧</button></section>
+<canvas id=c></canvas><main><header><button id=power></button><button id=goal></button><div id=place>Zonvallei</div></header><section><canvas id=map width=246 height=246 style="width:86px;height:86px"></canvas><button onclick="zoom(1.25)">+</button><button onclick="zoom(.8)">−</button><button onclick="home()">◎</button><button onclick="worldMenu()">☰</button><button onclick="if(scan){scan=false}else radar()">◈</button><button id=bluebtn aria-label="Blauwdrukken" onclick="bpPage()">▧</button></section>
 <button id=bag onclick="work()">Werkbank</button><button id=cancelTool hidden onclick="choose(-1)">✕ Stop</button><button id=build>⚒︎</button><div hidden id=plan></div><nav id=bar></nav><div hidden id=msg></div><aside hidden id=panel></aside></main><div id="front" hidden><div class="wrap"><div class="brand">FORGE<small>HORIZON　 /　 2.0</small></div>
 <div class="actions"><button id="resume" onclick="leave()">Verder spelen</button>
 <button onclick="openPage(()=>slots(1))">＋　Nieuw spel</button><button onclick="openPage(()=>slots())">▤　Werelden en JSON</button>
@@ -67,10 +67,11 @@ body button small{color:#764634!important}body button.dim{opacity:.64}button img
 <button onclick="leave();undo()">↶　Laatste bouwactie terugdraaien</button></div></div></div>
 <input hidden id=file type=file accept=".json,application/json" onchange="importWorld(this)">
 
+<button hidden id="storageNotice" style="position:fixed;z-index:1000;left:50%;top:12%;transform:translateX(-50%);width:min(90%,420px);background:#763820" onclick="downloadWorld()">Alleen in deze sessie opgeslagen. Tik hier om je wereld als JSON te downloaden.</button>
 <script>
 let $=id=>document.getElementById(id),g=$('c').getContext('2d'),img=new Image, names=['Band','Mijn','Oven','Pers','Opslag','Generator','Montage','Verdeler','Slopen'],items=['erts','staven','platen','panelen'],cost=[1,8,6,6,4,10,9,2,0],mw=[0,5,4,4,0,0,6,0],D=[[1,0],[0,1],[-1,0],[0,-1]],key='forge.vallei.20',rand=(x,y)=>Math.abs(Math.sin(x*543+y*67)*32818)%1,cl=n=>Math.max(-96,Math.min(96,n))
 let A={},P=[0,2],X=0,Y=0,Z=65,W,H,t=0,cash=40,total=0,panels=0,tool=-1,start=null,sel=null,paused=false,v=[0,0],timer,loadMW,capacity,ok,night=true,speed=1
-let quality=3,scan=false,preview=null,land={},savedNodes={},free=false,pendingFile=null,stamp=0
+let quality=3,scan=false,scanItem=null,preview=null,land={},savedNodes={},free=false,pendingFile=null,stamp=0
 const titles=['Hoofdvallei','Eigen vallei','Hoogland'],profiles=['Batterijbesparing','Normaal','Hoog','Ultra · alles aan']
 try{quality=Number(localStorage.getItem('forge.graphics')??3)}catch{}
 const regions=['Zonvallei','Koperwoud','Rijprug','Okerplateau','Rietdelta']
@@ -231,16 +232,16 @@ function leave(){document.querySelector('main').style.visibility='';$('front').h
 function openPage(f){leave();f();paused=true}
 function settings(){paused=true;box('<strong>Beeld en geluid</strong><button class=switch13 onclick="soundMenu()">♫　Geluid en beweging　›</button><p>Kies een profiel. De productiesnelheid blijft gelijk.</p>'+profiles.map((s,i)=>'<button class="tech '+(quality==i?'on':'')+'" onclick="setQ('+i+')">'+s+'<small>'+['30 fps · lagere resolutie, minder effecten','45 fps · lichte animaties','60 fps · schaduw en deeltjes','60 fps · lichtgloed, beweging en extra detail'][i]+'</small></button>').join('')+'<button onclick="night=!night;settings()">Nacht '+(night?'aan':'uit')+'</button><button onclick="speed=speed==1?3:speed==3?6:1;settings()">Tempo ×'+speed+'</button><button onclick="worldMenu()">Menu</button>')}
 function setQ(i){quality=i;size();try{localStorage.setItem('forge.graphics',i)}catch{}settings()}
-function rawSlot(i){try{return localStorage.getItem(key+i)||localStorage.getItem('forge.vallei.13'+i)||localStorage.getItem('forge.vallei.12'+i)||localStorage.getItem('forge.vallei.11'+i)||localStorage.getItem('forge.vallei.10'+i)||localStorage.getItem('forge.vallei.09'+i)||localStorage.getItem('forge.vallei.08'+i)||localStorage.getItem('forge.vallei.07'+i)||(i==0&&localStorage.getItem('forge.vallei.06'))||null}catch{return null}}
+function rawSlot(i){try{return worldRead(key+i)||localStorage.getItem('forge.vallei.13'+i)||localStorage.getItem('forge.vallei.12'+i)||localStorage.getItem('forge.vallei.11'+i)||localStorage.getItem('forge.vallei.10'+i)||localStorage.getItem('forge.vallei.09'+i)||localStorage.getItem('forge.vallei.08'+i)||localStorage.getItem('forge.vallei.07'+i)||(i==0&&localStorage.getItem('forge.vallei.06'))||null}catch{return null}}
 function slots(mode=0){paused=true;box('<strong>'+['Wereld laden','Nieuw spel','Sandbox · vrij bouwen','Importeren'][mode]+'</strong><p>'+['Kies een wereld. Exporteer je huidige wereld regelmatig als JSON. Voor een veilige import kies je een leeg vak.','Begin bij de HUB met een startvoorraad.','Alle technieken en onbeperkt bouwmateriaal. Productie en stroom blijven actief.','Kies waar je de wereld wilt bewaren.'][mode]+'</p>'+titles.map((s,i)=>{let data=rawSlot(i),v=data&&safeData(data);return '<button class="tech" onclick="pick('+i+','+mode+')">'+s+(slot==i?' · huidig':'')+'<small>'+(v?(v.free?'Sandbox · ':'')+Object.keys(v.A).length+' objecten · '+Math.floor(v.t/60)+' min':'Leeg')+'</small></button>'}).join('')+'<button onclick="downloadWorld()">Exporteer huidige wereld als JSON</button><button onclick="document.getElementById(&quot;file&quot;).click()">Importeer JSON</button><button onclick="restoreLast()">Herstel vorige versie van dit vak</button><button onclick="worldMenu()">Menu</button>')}
 function pick(n,m){if(!m&&!rawSlot(n))return slots(1)
 if(m&&rawSlot(n))return box('<strong>'+titles[n]+' vervangen?</strong><p>De vorige inhoud blijft als herstelkopie beschikbaar tot je dit vak opnieuw vervangt.</p><button onclick="slots('+(m==4?0:m)+')">Terug</button><button onclick="loadWorld('+n+','+m+')">Vervangen</button>')
 loadWorld(n,m)}
 function loadWorld(n,m){if(!save())return
-if(m&&rawSlot(n)){try{localStorage.setItem(key+'undo'+n,rawSlot(n))}catch{return say('Te weinig ruimte voor een herstelkopie. Exporteer eerst je wereld.')}}
+if(m&&rawSlot(n)){try{worldWrite(key+'undo'+n,rawSlot(n))}catch{return say('Te weinig ruimte voor een herstelkopie. Exporteer eerst je wereld.')}}
 let old=state(),before=slot
 try{if(m==1||m==2){seed();A={};placeHub();indexMap();stock[2]=55;stock[1]=30;free=m==2;if(free){tech=tree.map((_,i)=>i);stock.fill(9999)}}else restore(m==4?JSON.parse(pendingFile):m==3?JSON.parse(pendingFile):JSON.parse(rawSlot(n)))
-slot=n;undoState=null;choose(-1);if(!save())throw Error();localStorage.setItem(key+'active',String(slot));leave();say(titles[n]+(free?' · Sandbox':''))}
+slot=n;scan=false;undoState=null;choose(-1);if(!save())throw Error();worldWrite(key+'active',String(slot));leave();say(titles[n]+(free?' · Sandbox':''))}
 catch{slot=before;restore(JSON.parse(old));say('Laden mislukt')}}
 function downloadWorld(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([state()],{type:'application/json'}));a.download='Forge-'+titles[slot]+'-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
 async function importWorld(el){try{
@@ -383,7 +384,61 @@ if(free)tech=tree.map((_,i)=>i);else if(s.phase==null)for(let a of Object.values
 indexMap();placeHub();energy()}
 function checkpoint(){undoState=state()}
 function undo(){if(!undoState)return say('Geen bouwactie om terug te draaien');choose(-1);let library=plans;restore(JSON.parse(undoState));plans=library;undoState=null;save();say('Wereld teruggezet tot vlak vóór de bouwactie')}
-function save(){if(protect)return false;try{localStorage.setItem(key+slot,state());return true}catch{say('Bewaren mislukt');return false}}
+let db=null,storageReady=false
+const alternative=new Map(),failedWrites=new Set(),revisions=new Map()
+function prepareStorage(){
+ return new Promise(resolve=>{
+  let req,done=false
+  function finish(database=null){
+   if(done){database?.close();return}
+   done=true;clearTimeout(timeout);db=database;resolve()
+  }
+  const timeout=setTimeout(()=>finish(),4000)
+  try{req=indexedDB.open('ForgeHorizonWorlds',1)}catch{return finish()}
+  req.onupgradeneeded=()=>req.result.createObjectStore('worlds')
+  req.onerror=req.onblocked=()=>finish()
+  req.onsuccess=()=>{
+   let database=req.result
+   if(done)return database.close()
+   const tx=database.transaction('worlds'),cursor=tx.objectStore('worlds').openCursor()
+   const records=[]
+   cursor.onsuccess=()=>{let c=cursor.result;if(c){records.push([c.key,c.value]);c.continue()}}
+   tx.oncomplete=()=>{if(!done)for(let [k,v] of records)alternative.set(k,v);finish(database)}
+   tx.onabort=()=>{database.close();finish()}
+  }
+ })
+}
+function worldRead(k){
+ if(alternative.has(k))return alternative.get(k)
+ try{return localStorage.getItem(k)}catch{return null}
+}
+function worldWrite(k,v){
+ if(!alternative.has(k)){
+  try{localStorage.setItem(k,v);return true}catch{}
+ }
+ if(alternative.get(k)===v&&!failedWrites.has(k))return true
+ alternative.set(k,v)
+ const revision=(revisions.get(k)||0)+1
+ revisions.set(k,revision)
+ function status(ok){
+  if(revisions.get(k)!==revision)return
+  if(ok)failedWrites.delete(k);else failedWrites.add(k)
+  $('storageNotice').hidden=!failedWrites.size
+ }
+ if(db)try{
+  const tx=db.transaction('worlds','readwrite')
+  tx.objectStore('worlds').put(v,k)
+  tx.oncomplete=()=>status(true)
+  tx.onabort=()=>status(false)
+  return true
+ }catch{}
+ status(false);return false
+}
+function save(){
+ if(protect||!storageReady)return false
+ try{let ok=worldWrite(key+slot,state());return ok||alternative.has(key+slot)}
+ catch(err){console.error(err);$('storageNotice').hidden=false;return false}
+}
 function switchWorld(n){if(n==slot)return closeBox();loadWorld(n,rawSlot(n)?0:1)}
 
 
@@ -839,12 +894,12 @@ if(forest[id]>t)return say('Boom groeit terug in '+Math.ceil(forest[id]-t)+' s')
 let n=tech.includes(14)?8:4
 stock[32]+=n;stock[33]+=n*2;forest[id]=t+(tech.includes(38)?45:90);cue('build');say(n+' hout · '+2*n+' bladeren<br>Maak biomassa bij de werkbank')}
 function radar(){
-choose(-1);scan=true
+choose(-1);scan=false
 box('<strong>Bronnen · 193 × 193</strong><p>Tik om de dichtstbijzijnde vrije bron te bekijken. Bomen leveren hout en bladeren. Ze groeien in 90 seconden terug.</p><div class=grid>'+[0,4,7,9,25,29,...Object.values(seams2),105,104].map(i=>'<button onclick="seek('+i+')">'+items[i]+'</button>').join('')+'</div>')}
 function seek(i){
 let p=Object.keys(land).filter(id=>land[id]==i&&!finds[id]).map(id=>id.split(',').map(Number)).filter(([x,y])=>!at(x,y)).sort(([x,y],[u,v])=>Math.hypot(x-X,y-Y)-Math.hypot(u-X,v-Y))[0]
 if(!p)return say('Geen vrije bron')
-;[X,Y]=p;Z=65;closeBox();say(items[i]+' · '+p.join(', '))}
+;scanItem=i;scan=true;[X,Y]=p;Z=65;closeBox();say(items[i]+' · '+p.join(', '))}
 const newBuild=['Cateriumboor','Bauxietboor','Zwavelboor','Gasbron','Uraniumboor','SAM boor','Kwartsboor','Geothermie','Kerncentrale','Netversterker','Blender','Deeltjesversneller','Converter','Quantumencoder','Verpakker','Recyclingpunt','Monument']
 newBuild.forEach((name,j)=>{
 let k=44+j
@@ -1009,7 +1064,7 @@ let [w,h]=dims(a)
 for(let x=a.x;x<a.x+w;x++)for(let y=a.y;y<a.y+h;y++){let id=x+','+y;if(seen.has(id)||x>96||y>96)throw Error();seen.add(id)}}
 }
 function safeData(s){try{return JSON.parse(s)}catch{return null}}
-function restoreLast(){pendingFile=localStorage.getItem(key+'undo'+slot);if(!pendingFile)return say('Geen eerdere versie beschikbaar');pick(slot,4)}
+function restoreLast(){pendingFile=worldRead(key+'undo'+slot);if(!pendingFile)return say('Geen eerdere versie beschikbaar');pick(slot,4)}
 function fastTravel(){
 let stations=Object.values(A).filter(a=>a.k==61||a.k==18||tech.includes(44)&&relay(a)&&a.live&&!a.fault||tech.includes(43)&&a.k==4)
 box('<strong>Snel reizen</strong>'+stations.map(a=>'<button onclick="travel('+a.x+','+a.y+','+a.k+')">'+names[a.k]+' · '+a.x+', '+a.y+'</button>').join(''))}
@@ -1017,8 +1072,6 @@ function travel(x,y,k){
 if(k==4&&!free){if(!stock[102])return say('Verpak brandstof voor je jetpack');stock[102]--}
 choose(-1);X=x;Y=y;Z=65}
 
-seed();try{slot=Number(localStorage.getItem(key+'active')??localStorage.getItem('forge.vallei.13active')??localStorage.getItem('forge.vallei.12active')??localStorage.getItem('forge.vallei.11active')??localStorage.getItem('forge.vallei.10active')??localStorage.getItem('forge.vallei.09active')??localStorage.getItem('forge.vallei.08active')??localStorage.getItem('forge.vallei.07active'))||0;if(!titles[slot])slot=0;let raw=rawSlot(slot);if(raw){restore(JSON.parse(raw));if(!localStorage.getItem(key+slot)&&Math.abs(Z-W/6.4)<2)Z=W/7.6}}catch{protect=true;seed();alert('Wereld kon niet worden geladen. Automatisch bewaren is uitgeschakeld om je gegevens te beschermen.')}indexMap()
-setInterval(save,4000);onpagehide=save;document.onvisibilitychange=save
 function ore(x,y){return mineral(x,y)==0}
 
 function say(s){msg.hidden=false;msg.innerHTML=s;clearTimeout(timer);timer=setTimeout(()=>msg.hidden=true,3200)}
@@ -1220,7 +1273,7 @@ c.onpointercancel=e=>{delete pointers[e.pointerId];rollbackStroke();gesture=drag
 
 
 c.onwheel=e=>zoom(Math.exp(-e.deltaY*.001))
-map.onclick=e=>{X=cl((e.offsetX-41)/.415);Y=cl((e.offsetY-41)/.415)}
+map.onclick=e=>{X=cl((e.offsetX*82/map.clientWidth-41)/.415);Y=cl((e.offsetY*82/map.clientHeight-41)/.415)}
 function rect(x,y,w,h,col){g.fillStyle=col;g.fillRect(x,y,w,h)}
 function dot(x,y,r,col){g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
 const sprites=[
@@ -1308,14 +1361,42 @@ if(k==12){block(-12,-27,24,57,dark);wheel(0,-25,40,5,'#ade8ff');dot(0,-25,9,gold
 }
 function makeIcons(){let orig=g;for(let i=0;i<names.length;i++){let el=document.createElement('canvas');el.width=el.height=106;g=el.getContext('2d');g.translate(53,i==2?62:55);if(i==2)g.scale(.8,.8);machine(i);icons[i]=el.toDataURL()}g=orig;toolbar()}
 
+const sourcePoints=new Map()
+for(const [id,type] of Object.entries(land)){
+ if(!sourcePoints.has(type))sourcePoints.set(type,[])
+ sourcePoints.get(type).push(id.split(',').map(Number))
+}
+function mapSources(){
+ const type=tool===30?25:tool===40?recipes[40][1]:scan?scanItem:null
+ if(type==null)return []
+ const dist=([x,y])=>(x-X)**2+(y-Y)**2
+ return (sourcePoints.get(type)||[]).filter(([x,y])=>!finds[[x,y]]&&!at(x,y)&&mineral(x,y)===type)
+ .sort((a,b)=>dist(a)-dist(b)).slice(0,8)
+}
 function atlas(m){
-if(!terrainMap){terrainMap=document.createElement('canvas');terrainMap.width=terrainMap.height=82
-let z=terrainMap.getContext('2d')
-for(let i=0;i<82;i+=2)for(let j=0;j<82;j+=2){
-let x=(i-41)/.415,y=(j-41)/.415
-z.fillStyle=river(x,y)?'#60bfd5':['#476638','#945029','#94baca','#ba824a','#2e7165'][region(x,y)];z.fillRect(i,j,2,2)}
-z.fillStyle='#06152244';z.fillRect(0,0,82,82)}
-m.drawImage(terrainMap,0,0)}
+ if(!terrainMap){
+  terrainMap=document.createElement('canvas');terrainMap.width=terrainMap.height=246
+  let z=terrainMap.getContext('2d')
+  for(let i=0;i<246;i++)for(let j=0;j<246;j++){
+   let x=(i-123)/1.245,y=(j-123)/1.245
+   z.fillStyle=Math.abs(x-7-1.6*Math.sin(y*.39))<1.1?'#60bfd5':['#476638','#945029','#94baca','#ba824a','#2e7165'][region(x,y)]
+   z.fillRect(i,j,1,1)
+  }
+  z.fillStyle='#06152244';z.fillRect(0,0,246,246)
+ }
+ m.setTransform(3,0,0,3,0,0);m.drawImage(terrainMap,0,0,82,82)
+ for(let a of Object.values(A)){
+  m.fillStyle=a.k?'#ffd282':'#9aa';m.fillRect(40+a.x*.415,40+a.y*.415,2,2)
+ }
+ for(let [x,y] of mapSources()){
+  m.beginPath();m.arc(41+x*.415,41+y*.415,1.35,0,Math.PI*2)
+  m.fillStyle='#62fff4';m.fill();m.lineWidth=.65;m.strokeStyle='#082635';m.stroke()
+ }
+ let left=41+(X-W/Z/2)*.415,top=41+(Y-H/Z*.46)*.415
+ for(let [color,width] of [['#102733',1.8],['white',.9]]){
+  m.strokeStyle=color;m.lineWidth=width;m.strokeRect(left,top,W/Z*.415,H/Z*.415)
+ }
+}
 function render(){
 rect(0,0,W,H,'#203d40');g.save();g.translate(W/2-X*Z,H*.46-Y*Z);g.scale(Z/100,Z/100)
 let cells=[];visible13=cells
@@ -1369,9 +1450,15 @@ if(!lowMotion&&!$('front').hidden){let old=Z;Z*=1+.04*Math.sin(stamp*.45);render
 if(now-ui>170){ui=now;mix();$('place').textContent=regions[region(X,Y)]+(statsOn?' · '+rate13+' fps':'');power.textContent=(ok?'⚡ ':'🔴 ')+Number(loadMW.toFixed(1))+'/'+Number(capacity.toFixed(1))+' MW　▰ '+stock[2]
 goal.innerHTML=(orders.some((_,i)=>orderReady(i))?'★ ':'')+(phase==5?'HUB · Baan bereikt':tech.includes(9)?'HUB · Horizon '+phase+'/5':'HUB · Onderzoek '+tech.length+'/'+tree.length)+'<progress max='+tree.length+' value='+tech.length+'></progress>'
 refreshTools();if($('delivery')&&hasPad())refreshPad();if(flight>=0&&stamp-flight>3.5){flight=-1;project()}
-let m=map.getContext('2d');atlas(m);if(scan||tool==30||tool==40)for(let id in land){if(finds[id])continue;let [x,y]=id.split(",").map(Number);m.fillStyle=({0:"#90cbff",4:"#ffa457",7:"#ffeda1",9:"#16181e",25:"#ff88ff",29:"#bb99ff"})[land[id]]||tint(land[id]);m.fillRect(40+x*.415,40+y*.415,3,3)}for(let a of Object.values(A)){m.fillStyle=a.k?'#ffd282':'#9aa';m.fillRect(40+a.x*.415,40+a.y*.415,2,2)}
-m.strokeStyle='white';m.strokeRect(41+(X-W/Z/2)*.415,41+(Y-H/Z*.46)*.415,W/Z*.415,H/Z*.415)
+atlas(map.getContext('2d'))
 if(sel&&$('stats'))$('stats').innerHTML=stats(sel)}
 requestAnimationFrame(frame)}
+document.querySelector('main').style.visibility='hidden'
+prepareStorage().then(()=>{
+seed();try{slot=Number(worldRead(key+'active')??worldRead('forge.vallei.13active')??worldRead('forge.vallei.12active')??worldRead('forge.vallei.11active')??worldRead('forge.vallei.10active')??worldRead('forge.vallei.09active')??worldRead('forge.vallei.08active')??worldRead('forge.vallei.07active'))||0;if(!titles[slot])slot=0;let raw=rawSlot(slot);if(raw){restore(JSON.parse(raw));if(!worldRead(key+slot)&&Math.abs(Z-W/6.4)<2)Z=W/7.6}}catch{protect=true;seed();alert('Wereld kon niet worden geladen. Automatisch bewaren is uitgeschakeld om je gegevens te beschermen.')}indexMap()
+storageReady=true
+setInterval(()=>{if(!paused&&!document.hidden)save()},4000)
+onpagehide=()=>save();document.onvisibilitychange=()=>{if(document.hidden)save()}
 makeIcons();worldMenu();requestAnimationFrame(frame)
+})
 </script></html>
